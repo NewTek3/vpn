@@ -111,7 +111,35 @@ api("hit","downloads").then(function(v){if(v!=null)show("st-downloads",v)}).catc
 <!-- INFO24-STATS-END -->
 <footer><div class="brand" style="justify-content:center;margin-bottom:8px"><span class="globe">🌐</span> Info24News</div>
 <div data-i18n="foot">Știri • Buletine zilnice Teleorman, Olt &amp; Giurgiu — și aplicații gratuite pentru telefon și TV.</div>
-<div><a href="https://info24news.org" style="color:#f9a8d4;font-weight:800">info24news.org</a> · <a href="https://newtek3.github.io/parteneri/" style="color:#7dd3fc;font-weight:800" data-i18n="partners">Parteneri</a></div></footer>
+<div><a href="https://info24news.org" style="color:#f9a8d4;font-weight:800">info24news.org</a> · <a href="https://newtek3.github.io/parteneri/" style="color:#7dd3fc;font-weight:800" data-i18n="partners">Parteneri</a></div><!-- InfoStat v3 -->
+<div id="infostat-is-vpn" style="text-align:center;margin:14px auto 4px"></div>
+<script>
+(function(){
+var c="is-vpn",u="https://dirjolnzbvbnhqnchdxs.supabase.co",k="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRpcmpvbG56YnZibmhxbmNoZHhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjgzNDYsImV4cCI6MjExNDA0NDM0Nn0.tnrxrZYt6Eub969Po_13d8PxAXS1dKfXc7bbYM8d8Dc",s="mic";
+if(window["__infostat_"+c])return;window["__infostat_"+c]=1;
+var v="";try{v=localStorage.getItem("infostat-v")||"";if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("infostat-v",v)}}catch(e){v="anon"}
+var H={apikey:k,Authorization:"Bearer "+k,"Content-Type":"application/json"};
+try{fetch(u+"/rest/v1/stats_sites",{method:"POST",keepalive:true,headers:Object.assign({Prefer:"resolution=ignore-duplicates,return=minimal"},H),body:JSON.stringify({code:c,name:"Info24News VPN",url:"https://newtek3.github.io/vpn/"})}).catch(function(){})}catch(e){}
+var geo={ip:"",country:"",country_code:"",region:"",city:""};
+function send(type,target){try{fetch(u+"/rest/v1/stats_hits",{method:"POST",keepalive:true,headers:Object.assign({Prefer:"return=minimal"},H),body:JSON.stringify({site_code:c,path:location.pathname,referrer:document.referrer,user_agent:navigator.userAgent,language:navigator.language,screen:screen.width+"x"+screen.height,visitor_id:v,ip:geo.ip,country:geo.country,country_code:geo.country_code,region:geo.region,city:geo.city,event_type:type,click_target:target||""})}).catch(function(){})}catch(e){}}
+function timeout(ms){return new Promise(function(_,rej){setTimeout(rej,ms)})}
+function geoFrom(j){if(j&&j.success&&j.ip){geo={ip:j.ip||"",country:j.country||"",country_code:j.country_code||"",region:j.region||"",city:j.city||""};try{sessionStorage.setItem("infostat-geo",JSON.stringify(geo))}catch(e){}return true}return false}
+var cached=null;try{cached=JSON.parse(sessionStorage.getItem("infostat-geo")||"null")}catch(e){}
+var geoReady;
+if(cached&&cached.ip){geo=cached;geoReady=Promise.resolve()}
+else{geoReady=Promise.race([fetch("https://ipwho.is/?fields=success,ip,country,country_code,region,city").then(function(r){return r.json()}),timeout(3000)]).then(function(j){if(!geoFrom(j))throw 0}).catch(function(){return Promise.race([fetch("https://ipapi.co/json/").then(function(r){return r.json()}),timeout(3000)]).then(function(j){if(j&&j.ip)geoFrom({success:true,ip:j.ip,country:j.country_name,country_code:j.country_code,region:j.region,city:j.city})}).catch(function(){})})}
+function count(since){var b={p_code:c};if(since)b.p_since=since;return fetch(u+"/rest/v1/rpc/stats_count_for",{method:"POST",headers:H,body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(n){return typeof n==="number"?n:0}).catch(function(){return 0})}
+var lastTotal=null,lastToday=null;
+function show(total,today){lastTotal=total;lastToday=today;var el=document.getElementById("infostat-"+c);if(!el||s==="invizibil")return;var en=(document.documentElement.lang||"ro").slice(0,2)==="en";var txt="\uD83D\uDCCA "+(en?"Visits: ":"Vizite: ")+total+" \u2022 "+(en?"today: ":"azi: ")+today;el.innerHTML='<a href="https://newtek3.github.io/infostat/" target="_blank" rel="noopener" style="display:inline-block;padding:5px 12px;border-radius:999px;background:#141a45;color:#fff;font-family:system-ui,sans-serif;font-size:13px;font-weight:700;text-decoration:none">'+txt+' \u2022 InfoStat</a>'}
+try{new MutationObserver(function(){if(lastTotal!==null)show(lastTotal,lastToday)}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(e){}
+geoReady.then(function(){send("access","");var d=new Date();d.setHours(0,0,0,0);return Promise.all([count(null),count(d.toISOString())])}).then(function(a){if(a)show(a[0],a[1])}).catch(function(){});
+document.addEventListener("click",function(e){var el=e.target;try{var t=el.closest?el.closest("a,button,[role=button],input,select,textarea"):el;if(!t)t=el;var txt=((t.innerText||t.value||t.getAttribute&&t.getAttribute("aria-label")||"")+"").replace(/\s+/g," ").trim().slice(0,80);var href=t.href||"";var target=(txt||(t.tagName||"click").toLowerCase())+(href?" \u2192 "+href.slice(0,200):"");geoReady.then(function(){send("click",target.slice(0,300))})}catch(err){}},true);
+var lastPath=location.pathname;function nav(){if(location.pathname!==lastPath){lastPath=location.pathname;geoReady.then(function(){send("access","")})}}
+window.addEventListener("popstate",nav);["pushState","replaceState"].forEach(function(m){var orig=history[m];history[m]=function(){var r=orig.apply(this,arguments);setTimeout(nav,0);return r}});
+})();
+</script>
+<!-- /InfoStat -->
+</footer>
 <script>
 const T={en:{badge:"🛡️ Free • No account • No registration",sub:"Open the app, pick a country and connect. That's it. Free servers from around the world, on phone and Smart TV, with an animated globe when you connect.",dl:"Download free for Android",see:"See what it does",protected:"You are protected",timer:"Connected • server chosen by you • no account",c1:"🌍 Fastest server",c2:"✓ Your chosen country",c3:"📺 Phone + TV",
 fT:"Simple, the way a VPN should be",fP:"No accounts, no passwords, no forms. Just free servers and big, clear buttons, also on the TV remote.",
