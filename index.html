@@ -160,4 +160,61 @@ try{localStorage.setItem('info24news-lang',l)}catch(e){}}
 try{if(localStorage.getItem('info24news-lang')==='en')setLang('en')}catch(e){}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-</script></body></html>
+</script>
+<!-- INFO24_SHARE_V1 -->
+<style>
+#info24-share{position:fixed;right:16px;bottom:16px;z-index:99999;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#info24-share .i24s-main{border:0;cursor:pointer;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(90deg,#7c3aed,#ec4899);box-shadow:0 10px 30px rgba(0,0,0,.38)}
+#info24-share .i24s-main:focus-visible,#info24-share a:focus-visible,#info24-share button:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+#info24-share .i24s-menu{display:none;position:absolute;right:0;bottom:58px;width:238px;padding:10px;border-radius:18px;background:#17142b;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 18px 45px rgba(0,0,0,.45)}
+#info24-share.open .i24s-menu{display:block}
+#info24-share .i24s-title{font-weight:900;padding:6px 9px 9px}
+#info24-share .i24s-menu a,#info24-share .i24s-menu button{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:10px;padding:11px 10px;margin:3px 0;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:15px;font-weight:750;cursor:pointer;text-align:left}
+#info24-share .i24s-menu a:hover,#info24-share .i24s-menu button:hover{background:rgba(255,255,255,.17)}
+@media(max-width:520px){#info24-share{right:12px;bottom:12px}#info24-share .i24s-main{padding:12px 17px}}
+</style>
+<div id="info24-share">
+  <div class="i24s-menu" role="menu" aria-label="Share">
+    <div class="i24s-title" data-i24s="title">Distribuie pagina</div>
+    <button type="button" data-i24s-native style="display:none">📲 <span data-i24s="native">Distribuie…</span></button>
+    <a data-i24s-wa target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a data-i24s-tg target="_blank" rel="noopener">✈️ Telegram</a>
+    <a data-i24s-fb target="_blank" rel="noopener">👍 Facebook</a>
+    <button type="button" data-i24s-copy>🔗 <span data-i24s="copy">Copiază linkul</span></button>
+  </div>
+  <button type="button" class="i24s-main" aria-haspopup="true" aria-expanded="false">🔗 <span data-i24s="main">Share / Distribuie</span></button>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('info24-share'); if(!box) return;
+  var main=box.querySelector('.i24s-main'), nativeBtn=box.querySelector('[data-i24s-native]'), copyBtn=box.querySelector('[data-i24s-copy]');
+  var wa=box.querySelector('[data-i24s-wa]'), tg=box.querySelector('[data-i24s-tg]'), fb=box.querySelector('[data-i24s-fb]');
+  var labels={ro:{title:'Distribuie pagina',native:'Distribuie…',copy:'Copiază linkul',copied:'Link copiat! ✅',main:'Share / Distribuie',text:'Uită-te la asta — gratuit, de la Info24News ❤️'},en:{title:'Share this page',native:'Share…',copy:'Copy link',copied:'Link copied! ✅',main:'Share',text:'Take a look at this — free, from Info24News ❤️'}};
+  function lang(){return (document.documentElement.lang||'ro').toLowerCase().indexOf('en')===0?'en':'ro';}
+  function pageUrl(){return location.href.split('#')[0];}
+  function refresh(){
+    var l=labels[lang()], url=pageUrl(), text=l.text+' '+(document.title||'Info24News');
+    box.querySelector('[data-i24s="title"]').textContent=l.title;
+    box.querySelector('[data-i24s="native"]').textContent=l.native;
+    box.querySelector('[data-i24s="main"]').textContent=l.main;
+    if(!copyBtn.dataset.done) box.querySelector('[data-i24s="copy"]').textContent=l.copy;
+    wa.href='https://wa.me/?text='+encodeURIComponent(text+' '+url);
+    tg.href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text);
+    fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url);
+  }
+  if(navigator.share) nativeBtn.style.display='flex';
+  main.addEventListener('click',function(e){e.stopPropagation();var open=box.classList.toggle('open');main.setAttribute('aria-expanded',open?'true':'false');refresh();});
+  document.addEventListener('click',function(e){if(!box.contains(e.target)){box.classList.remove('open');main.setAttribute('aria-expanded','false');}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){box.classList.remove('open');main.setAttribute('aria-expanded','false');}});
+  nativeBtn.addEventListener('click',function(){var l=labels[lang()];navigator.share({title:document.title,text:l.text,url:pageUrl()}).catch(function(){});});
+  copyBtn.addEventListener('click',function(){
+    var done=function(){copyBtn.dataset.done='1';box.querySelector('[data-i24s="copy"]').textContent=labels[lang()].copied;setTimeout(function(){delete copyBtn.dataset.done;refresh();},2200);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pageUrl()).then(done).catch(function(){fallback();});}else fallback();
+    function fallback(){var i=document.createElement('input');i.value=pageUrl();document.body.appendChild(i);i.select();try{document.execCommand('copy');}catch(e){}i.remove();done();}
+  });
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  refresh();
+})();
+</script>
+<!-- /INFO24_SHARE_V1 -->
+</body></html>
